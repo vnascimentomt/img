@@ -1,0 +1,5 @@
+import Link from "next/link";
+import { ArrowRight, MessageCircle } from "lucide-react";
+export function CTA({title="Sua empresa está pronta para evoluir?",text="Converse com a mesoftware. Vamos entender sua operação e construir uma proposta alinhada às suas necessidades."}:{title?:string;text?:string}){
+ return <section className="bg-[#0b1f3a] py-20 text-white"><div className="container flex flex-col items-start justify-between gap-8 md:flex-row md:items-center"><div className="max-w-2xl"><span className="text-xs font-bold uppercase tracking-[.18em] text-blue-300">Vamos conversar</span><h2 className="mt-4 text-3xl font-bold tracking-tight md:text-4xl">{title}</h2><p className="mt-4 max-w-xl leading-7 text-slate-300">{text}</p></div><div className="flex flex-wrap gap-3"><Link href="/contato" className="btn bg-white text-navy hover:bg-slate-100">Solicitar proposta <ArrowRight size={16}/></Link><Link href="/contato" className="btn border border-white/25 text-white hover:bg-white/10"><MessageCircle size={16}/> Falar com consultor</Link></div></div></section>
+}

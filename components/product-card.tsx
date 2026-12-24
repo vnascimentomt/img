@@ -1,0 +1,7 @@
+import Link from "next/link";
+import { ArrowUpRight, Bot, Headset, Workflow } from "lucide-react";
+const icons={headset:Headset,workflow:Workflow,bot:Bot};
+export function ProductCard({number,name,description,benefits,href,icon}:{number:string;name:string;description:string;benefits:string[];href:string;icon:keyof typeof icons}){
+ const Icon=icons[icon];
+ return <article className="card flex h-full flex-col p-7"><div className="flex items-center justify-between"><span className="text-[11px] font-extrabold tracking-[.16em] text-blue">PRODUTO {number}</span><span className="grid h-12 w-12 place-items-center rounded-xl bg-blue/5 text-blue"><Icon size={23}/></span></div><h3 className="mt-7 text-xl font-bold text-navy">{name}</h3><p className="mt-3 min-h-[52px] text-sm leading-6 text-slate-500">{description}</p><ul className="mt-6 grid gap-3">{benefits.map(b=><li key={b} className="flex items-start gap-2 text-sm text-slate-600"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue"/>{b}</li>)}</ul><Link href={href} className="mt-8 inline-flex items-center gap-2 border-t border-slate-100 pt-5 text-sm font-bold text-blue">Conhecer solução <ArrowUpRight size={16}/></Link></article>
+}

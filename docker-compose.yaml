@@ -1,0 +1,80 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mesoftware_web
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    expose:
+      - "3000"
+    networks:
+      - mesoftware_net
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: mesoftware_postgres
+    restart: unless-stopped
+    profiles: ["platform"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-chatwoot_production}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - mesoftware_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: mesoftware_redis
+    restart: unless-stopped
+    profiles: ["platform"]
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - mesoftware_net
+
+  chatwoot-web:
+    image: chatwoot/chatwoot:latest
+    container_name: mesoftware_chatwoot_web
+    restart: unless-stopped
+    profiles: ["platform"]
+    depends_on:
+      - postgres
+      - redis
+    env_file:
+      - .env.platform
+    entrypoint: docker/entrypoints/rails.sh
+    command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
+    volumes:
+      - chatwoot_storage:/app/storage
+    networks:
+      - mesoftware_net
+
+  chatwoot-worker:
+    image: chatwoot/chatwoot:latest
+    container_name: mesoftware_chatwoot_worker
+    restart: unless-stopped
+    profiles: ["platform"]
+    depends_on:
+      - postgres
+      - redis
+    env_file:
+      - .env.platform
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    volumes:
+      - chatwoot_storage:/app/storage
+    networks:
+      - mesoftware_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  chatwoot_storage:
+
+networks:
+  mesoftware_net:
+    driver: bridge
